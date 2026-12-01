@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
 <meta name="description" content="武蔵小杉・中原区まわりのニュース、行政情報、開店やイベントを毎朝自動でまとめるページ">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="こすぎニュース">
@@ -26,21 +28,21 @@
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --c-gov:#8a4b0f; --c-open:#0b6e6e; --c-event:#5a3fa0; --c-sport:#1d5fae; --c-food:#a2341f; --c-life:#4d5a57;
   --map-bg:#fbfcfb; --map-land:#eef2f0; --map-ward:#ffffff; --map-edge:#9fb1ad; --map-water:#bfdbe2; --map-label:#5b6b68; --map-road:#ffffff; --map-road-edge:#c9d3d0; --map-bldg:#dfe5e3; --map-tower:#b7c4c1; --map-park:#d3e8cf; --map-plat:#c4ccca;
-  --pin:#15211f; --pin-ink:#ffffff; --rail-jr:#7d8a87; --sns:#dbe8fb; --sns-ink:#1d4f91;
+  --pin:#15211f; --pin-ink:#ffffff; --rail-jr:#7d8a87;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0f1514; --surface:#17201e; --ink:#e6eeec; --muted:#9aaba7; --line:#2a3634;
   --accent:#4fc2c0; --chip:#1f2a28; --chip-on:#e6eeec; --chip-on-ink:#0f1514;
   --c-gov:#e3a462; --c-open:#4fc2c0; --c-event:#b49df0; --c-sport:#7fb2f0; --c-food:#f08f78; --c-life:#a9b8b4;
   --map-bg:#121a19; --map-land:#18211f; --map-ward:#1d2826; --map-edge:#4a5c58; --map-water:#1f4650; --map-label:#9aaba7; --map-road:#2c3a37; --map-road-edge:#121a19; --map-bldg:#24302e; --map-tower:#3a4a47; --map-park:#1e3324; --map-plat:#34413e;
-  --pin:#e6eeec; --pin-ink:#0f1514; --rail-jr:#8c9a97; --sns:#1d3350; --sns-ink:#a9c8f5;
+  --pin:#e6eeec; --pin-ink:#0f1514; --rail-jr:#8c9a97;
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0f1514; --surface:#17201e; --ink:#e6eeec; --muted:#9aaba7; --line:#2a3634;
   --accent:#4fc2c0; --chip:#1f2a28; --chip-on:#e6eeec; --chip-on-ink:#0f1514;
   --c-gov:#e3a462; --c-open:#4fc2c0; --c-event:#b49df0; --c-sport:#7fb2f0; --c-food:#f08f78; --c-life:#a9b8b4;
   --map-bg:#121a19; --map-land:#18211f; --map-ward:#1d2826; --map-edge:#4a5c58; --map-water:#1f4650; --map-label:#9aaba7; --map-road:#2c3a37; --map-road-edge:#121a19; --map-bldg:#24302e; --map-tower:#3a4a47; --map-park:#1e3324; --map-plat:#34413e;
-  --pin:#e6eeec; --pin-ink:#0f1514; --rail-jr:#8c9a97; --sns:#1d3350; --sns-ink:#a9c8f5;
+  --pin:#e6eeec; --pin-ink:#0f1514; --rail-jr:#8c9a97;
   color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6;
@@ -123,7 +125,6 @@ aside h2{font-size:12px;letter-spacing:.14em;color:var(--muted);margin:0 0 8px;f
 .panel{margin-top:16px;border-top:2px solid var(--ink);padding-top:12px;display:flex;flex-direction:column;gap:12px}
 .panel h3{margin:0;font-size:18px;font-weight:900;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .panel h3 small{font-size:12px;color:var(--muted);font-weight:500}
-.tag-sns{font-size:11px;font-weight:700;border-radius:3px;padding:0 5px;background:var(--sns);color:var(--sns-ink)}
 .tag-inf{font-size:11px;border:1px dashed var(--muted);border-radius:3px;padding:0 5px;color:var(--muted)}
 .linkbtn{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:flex-start}
 .pin{cursor:pointer}
@@ -164,7 +165,6 @@ aside h2{font-size:12px;letter-spacing:.14em;color:var(--muted);margin:0 0 8px;f
     </div>
     <div class="row" id="areas"><span class="row-label">エリア</span></div>
     <div class="row" id="cats"><span class="row-label">ジャンル</span></div>
-    <div class="row" id="kinds"><span class="row-label">情報元</span></div>
     <div class="row"><span class="row-label">検索</span>
       <input id="q" class="search" type="search" placeholder="店名・キーワード（例：グランツリー、オオゼキ）" aria-label="キーワード検索">
     </div>
@@ -223,8 +223,7 @@ const AREAS=[["all","すべて",""],["武蔵小杉","武蔵小杉","TY11"],["新
 const CATS=[["all","すべて",""],["開店・閉店","開店・閉店","--c-open"],["イベント","イベント","--c-event"],["行政・安全","行政・安全","--c-gov"],["グルメ","グルメ","--c-food"],["スポーツ","スポーツ","--c-sport"],["まち・暮らし","まち・暮らし","--c-life"]];
 const CATCOLOR=Object.fromEntries(CATS.map(c=>[c[0],c[2]]));
 const WD="日月火水木金土";
-const KINDS=[["all","すべて",""],["news","ニュース・行政",""],["sns","SNS（Bluesky）",""]];
-let all=[],state={area:"all",cat:"all",kind:"all",q:""},shown=40;
+let all=[],state={area:"all",cat:"all",q:""},shown=40;
 try{const s=JSON.parse(localStorage.getItem("kosugi-filter")||"{}");if(s.area)state.area=s.area;if(s.cat)state.cat=s.cat;}catch(e){}
 
 function chips(el,list,key){
@@ -240,7 +239,6 @@ function chips(el,list,key){
 function save(){try{localStorage.setItem("kosugi-filter",JSON.stringify({area:state.area,cat:state.cat}));}catch(e){}}
 chips(document.getElementById("areas"),AREAS,"area");
 chips(document.getElementById("cats"),CATS,"cat");
-chips(document.getElementById("kinds"),KINDS,"kind");
 document.getElementById("q").addEventListener("input",e=>{state.q=e.target.value.trim();shown=40;render();});
 document.getElementById("more").onclick=()=>{shown+=40;render();};
 
@@ -255,7 +253,6 @@ function itemEl(n,withDate){
   const c=el("span","cat",n.category);c.style.color=`var(${CATCOLOR[n.category]||"--c-life"})`;
   m.append(c);
   for(const ar of (n.areas||[])) m.append(el("span","area",ar));
-  if(n.kind==="sns") m.append(el("span","tag-sns","SNS"));
   m.append(el("span",n.source==="川崎市"?"official":"",n.source==="川崎市"?"川崎市（公式）":n.source));
   if(n.geo==="inferred") m.append(el("span","tag-inf","場所は推測"));
   li.append(a,m);return li;
@@ -377,7 +374,6 @@ function render(){
   const q=state.q.toLowerCase();
   const f=all.filter(n=>(state.area==="all"||(n.areas||[]).includes(state.area))
     &&(state.cat==="all"||n.category===state.cat)
-    &&(state.kind==="all"||(state.kind==="sns")===(n.kind==="sns"))
     &&(!q||(n.title+" "+n.source).toLowerCase().includes(q)));
   const isMap=view==="map";
   document.getElementById("mapview").hidden=!isMap;

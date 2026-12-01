@@ -39,36 +39,6 @@ for q in QUERIES:
                         areas=[a for a, p in AREAS if re.search(p, t)] or ["中原区"],
                         kind="official" if src == "川崎市" else "media"))
 
-# ---- Bluesky（公式の公開API。ログイン不要）----
-BSKY_QUERIES = ["武蔵小杉","元住吉","新丸子","向河原","武蔵新城","武蔵中原","中原区","等々力緑地","グランツリー"]
-SNS_SPAM = re.compile("セラピスト|ルーム|出勤|ご案内|メンエス|空き枠|サロン|癒し|お兄さん|foursquare|予約|求人|募集中|アロマ|エステ|風俗|デリ|#PR|案件|副業|LINE|パチ|スロ|pachi|ゲーム的|鎌倉")
-SNS_INFO = re.compile("オープン|開店|閉店|閉業|新店|移転|リニューアル|開催|工事|事故|火事|火災|遅れ|遅延|見合わせ|運休|停電|断水|再開発|竣工|着工")
-SNS_SKIP_HANDLES = {"ameshkanagawa.bsky.social","cocanews.bsky.social","walknews.bsky.social"}
-def fetch_bsky(since):
-    seen_txt, res = set(), []
-    for q in BSKY_QUERIES:
-        url = "https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?" + urllib.parse.urlencode({"q": q, "limit": 100, "sort": "latest", "since": since, "lang": "ja"})
-        try:
-            d = json.load(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "kosugi-news/1.0"}), timeout=30))
-        except Exception as e:
-            print("bluesky skip", q, e); continue
-        for p in d.get("posts", []):
-            t = p["record"].get("text", ""); h = p["author"]["handle"]
-            if h in SNS_SKIP_HANDLES or SNS_SPAM.search(t) or not SNS_INFO.search(t) or not LOCAL.search(t): continue
-            key = re.sub(r"\s+", "", t)[:40]
-            if key in seen_txt: continue
-            seen_txt.add(key)
-            one = re.sub(r"\s+", " ", t).strip()
-            res.append(dict(title=one[:140] + ("…" if len(one) > 140 else ""), source="Bluesky @" + h,
-                            url="https://bsky.app/profile/%s/post/%s" % (h, p["uri"].rsplit("/", 1)[-1]),
-                            published=p["record"].get("createdAt") or p["indexedAt"],
-                            category=next(c for c, pat in CATS if pat == "" or re.search(pat, t)),
-                            areas=[a for a, pat in AREAS if re.search(pat, t)] or ["中原区"], kind="sns"))
-    return res
-since = (datetime.now(timezone.utc) - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
-sns = fetch_bsky(since)
-print(len(sns), "sns posts")
-out += sns
 out.sort(key=lambda x: x["published"], reverse=True)
 now = datetime.now(timezone(timedelta(hours=9))).isoformat(timespec="minutes")
 path = sys.argv[1] if len(sys.argv) > 1 else "feed.json"
