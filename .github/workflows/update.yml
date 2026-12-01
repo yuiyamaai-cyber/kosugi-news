@@ -1,0 +1,64 @@
+# 毎朝7時（日本時間）ごろにニュースを集め直し、GitHub Pages に公開する
+name: 毎朝の更新
+
+on:
+  schedule:
+    - cron: "0 22 * * *"   # UTC 22:00 = 日本時間 7:00（GitHub側の混雑で数十分遅れることがある）
+  workflow_dispatch: {}      # Actions タブの「Run workflow」から手動でも実行できる
+  push:
+    branches: [main]
+    paths-ignore: ["feed.json"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: ニュースを集める
+        env:
+          TZ: Asia/Tokyo
+        run: |
+          cp feed.json /tmp/feed_prev.json
+          if python build_feed.py /tmp/feed_new.json /tmp/feed_prev.json; then
+            n=$(python -c "import json;print(len(json.load(open('/tmp/feed_new.json'))['items']))")
+            echo "items: $n"
+            if [ "$n" -ge 20 ]; then cp /tmp/feed_new.json feed.json; else echo "件数が少なすぎるので前回分のまま公開します"; fi
+          else
+            echo "取得に失敗したので前回分のまま公開します"
+          fi
+
+      - name: 更新したデータを保存する
+        run: |
+          if ! git diff --quiet feed.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add feed.json
+            git commit -m "ニュースを更新 $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')"
+            git push
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
